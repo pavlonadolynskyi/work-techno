@@ -1,0 +1,12 @@
+{
+  "name": "work-techno-tools",
+  "private": true,
+  "description": "Test and analysis tools for Work Techno (not needed to run the app)",
+  "scripts": {
+    "smoke": "node smoke.js",
+    "ui": "node ui.mjs"
+  },
+  "dependencies": {
+    "jsdom": "^24.0.0"
+  }
+}

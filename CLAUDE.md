@@ -1,0 +1,161 @@
+# Work Techno: context for continuing development
+
+Work Techno is endless generative music for deep work. It is one self-contained `index.html` that synthesizes every sound live with the Web Audio API: no samples, no build step, no backend. The author is Pavlo Nadolynsky, who speaks Ukrainian. Reply to him in Ukrainian; all UI text, code and commits are in English.
+
+- Repo: `git@github.com:pavlonadolynskyi/work-techno.git`, hosted with GitHub Pages.
+- A copy also runs as a claude.ai artifact.
+- Versions are git tags: `v1.0` (first upload), `v1.1`, `v1.2`. The version shown in the footer (`.ver`) must match the tag.
+
+## How to work here
+
+- Open `index.html` directly in Chrome to try changes. There is nothing to build.
+- After any change run `npm i` once in `tools/`, then `node tools/smoke.js`. It must print 36 lines with `bar 0 ok`. A `toDataURL` "Not implemented" error from jsdom is expected and harmless.
+- For anything you can hear, use the Chrome tools in `tools/`, listed below.
+  - Judge sound by rendering and measuring, not by reading code.
+  - Do not trust Node Web Audio renders for FM voices; Chrome is the reference.
+- Keep it a single file with no dependencies.
+  - The only external code is butterchurn for MilkDrop: loaded lazily from jsDelivr, with SRI hashes.
+  - Google Analytics is loaded only on the public site, and only after the visitor's consent.
+- The user prefers a Pareto approach ("Pareto+": aim for 90/10), visible results, and short before/after audio samples.
+
+## Code map (`index.html`)
+
+All of it is one IIFE inside `<script>`. Find things by these names, not by line numbers.
+
+**Data**
+- `PRESETS`: the 36 styles. Fields:
+  - `bpm`, `root`, `scale`, `energy`, `tone`
+  - `kick{}`, `hat`, `bass` (style name), `acid`, `pad`, `stab`, `arp`, `hook`, `lead`
+  - `arrange` (`"calm"` or club), `groove`, `breakSet`
+  - `keys`, `vinyl`, `tape`, `bassLvl`, `wash`, `perform`, `gain`
+- `LAYERS`: the 10 layer keys: kick, hat, bass, acid, stab, lead, arp, pad, perc, fx.
+- Pattern banks: `SCALES`, `BREAKS`, `STABS`, `PROGS`, `JAZZ`, `KCOMP`, `CHORDS`, `RHY`, `GROOVES`, `MOODS`.
+
+**Track generation**
+- Each track = style + seed (10000–99999). `rng = mulberry32(seed)`, so everything is deterministic per seed.
+- `genPatterns(vary)` picks:
+  - mood (`MOODS`) and role (`applyRole`: melody / chords / arp / acid / tool / atmos);
+  - DNA (`genDNA`: drums, kit, groove, fills, chord type, voice, hookPlan…);
+  - tempo, energy and tone per seed.
+- `pickSeed` tries 14 candidate seeds and keeps the one that contrasts most with the last 3 tracks (`describe` / `contrast`). Lo-fi styles add contrast on kick, comping, progression and voice.
+- Melody:
+  - `genHook` (motif A, AA'AB over 4 bars) and `genHookB` (contrasting motif B);
+  - `PLANS` and `planHook` choose a 16-bar phrase plan such as A, a, B, rest;
+  - `hookForBlock` and `varyHook` make each repeat a little different;
+  - club styles vary less than calm ones.
+- `mutate(bar)`: within-track evolution every 8/16 bars (percussion, bass, breaks, chords, arp mode, phrase plans).
+
+**Arrangement**
+- `SECT` / `section`: club cycle is 64 bars (A0, B16, brk32, build40, drop48); calm cycle is 32 bars (main0, calmbrk24).
+- `mixFor`: per-layer arrangement gain, plus "breathing" (`S.breath`; calm styles can rest the pad).
+- `featBoost`: lifts the track's featured part:
+  - arp ×4.5, stab ×2.5, lead ×2.5;
+  - not applied to keys styles, Hard Acid, Chip, Gabber or Hardstyle;
+  - Reading has its own values.
+
+**Scheduler**
+- `tick` runs in a Worker timer with 0.28 s lookahead and calls `scheduleStep(bar, step, t)` for 16th notes.
+- `scheduleStep` handles:
+  - phrase fills, the filter dip at the end of each 16 bars, delay throws;
+  - `rideStep`: auto Tone/Energy, every quarter note.
+
+**Voices**
+- `kick hat clap perc bass acid stab rhodes hoover siren arp hookNote reese subroll crash …`
+- `rhodes` is an FM electric piano for the lo-fi styles.
+- `reese` is the sustained bass in Jungle, Liquid, UKG, Dubstep and Big Beat; it uses `p.bassLvl`.
+
+**Audio graph (`initAudio`)**
+- Per layer: `G.L[k]` (pre, metered) → `G.T[k]` (on/off toggle) → `G.A[k]` (arrangement × featBoost) → highpass → panner → buses.
+- `G.M[k]` are K-weighted analysers on `G.L[k]` that feed the layer % meters.
+- Master chain: sum → drive → DC blocker → tone lowpass (`G.tone`) → compressor → `agc` (auto loudness, target −11.5, per-style memory) → limiter → master → analyser → MediaStream/audio element. The audio element is what media keys need.
+- `shaperCurve` uses an odd length (1025) so that 0 maps to 0. Keep it odd, otherwise you get a DC offset.
+
+**Macros**
+- `applyMacros` turns `S.tone` / `S.energy` / `S.tempo` into filter and level settings.
+- `RIDE`, `genRide`, `rideVal`, `rideStep`: per-track automation keyframes over 4 cycles, eased between points. Tone can dip to max(0.12, base × 0.5).
+- `setAuto(false)` gives manual control; moving a "Set by hand" slider also turns Auto off.
+
+**UI and state**
+- `selectPreset`, `loadVariation`, `nextTrack`, `prevTrack` (`S.hist` stack), `trackLoaded`:
+  - stores `S.def`, `S.toneBase` / `S.enBase`;
+  - rebuilds the ride;
+  - adds the track to the per-style history.
+- `syncUI`, `trackLabel()` → "Jungle #25468".
+- The deck (`#expand`) opens on the first `start()`.
+
+**Likes, history and list**
+- localStorage keys:
+  - `techno.likes` (`[{id, seed, v, t}]`)
+  - `techno.hist` (`{style: [seeds]}`, 30 per style)
+  - `techno.fav` (style hearts; CSS `order:-1` keeps them on top)
+  - `techno.v1` (style, volume, layers)
+  - `techno.consent` (GA consent)
+- `renderList` draws the "This style" and "Liked" tabs.
+
+**Sharing**
+- `trackHash` / `parseHash` / `applyLinkParams` use the form `#style-seed?bpm=&auto=0&tone=&energy=&off=a.b&v=GEN`.
+- Bump `GEN` whenever a generator change makes old links sound different. Links with a lower `v` show a note.
+
+**Analytics**
+- `emit(name, detail)` dispatches a `wt:<name>` event and sends a gtag event.
+- Events: play, style_select, next_track, like_track, favorite_style, share, tempo, auto_toggle, layer_toggle.
+- `gaInit` runs only when `GA_ID` is a real ID, on https, not framed and not on claude.ai. Consent mode starts denied and a small bar asks once.
+
+**Other**
+- `setupMedia`: Media Session handlers. Next/previous change tracks; seekforward/seekbackward change styles. Artwork comes from `mediaArt`.
+- Visualizers:
+  - spectrum (`specBands`, `draw`);
+  - Ambience (`AMB*`, canvas feedback);
+  - MilkDrop (`MILK*`, butterchurn);
+  - plus the car-stereo boot animation (`bootAnim`).
+
+## Tools (`tools/`)
+
+| Tool | What it does |
+|---|---|
+| `smoke.js` | jsdom run of all 36 styles plus next/prev and media handlers |
+| `variety.js [index.html] N out.json` | fingerprints of N consecutive tracks per style (chords, comp, hook, bass, drum grids). Use it to check how different "next track" is |
+| `build_harness.py index.html` → `out/t.html` | offline-render harness: seeded `Math.random`, `OfflineAudioContext`, clears localStorage |
+| `render.mjs "style:nextCount[:off1~off2],..." seconds outdir` | renders mono WAVs in headless Chrome. `NOAGC=1` disables auto-leveling for stem measurements. Set `CHROME=` if Chrome is not in the default place |
+| `build_stems_harness.py` + `stems.mjs` | 12-channel render with every layer tapped (K-weighted); writes per-second layer levels to JSON |
+| `layers.py outdir` | summarizes stem JSONs into layer shares and flags |
+| `metrics.py` | rms, crest, drone and movement metrics for a WAV |
+| `ui.mjs` | drives the real page in headless Chrome: collapsed start, playing, meters, ride, likes, list, share round-trip, mobile. Screenshots go to `tools/out/` |
+
+Measuring tip: a layer's audible contribution is `rms(mix) - rms(mix without that layer)`. Featured parts should sit roughly 11–17 dB below the mix.
+
+## History and decisions
+
+- **v1.0**: first upload.
+- **v1.1**:
+  - lo-fi family (Lo-Fi, Chillhop, Late Night, Lounge, Sunday Morning);
+  - more variety between lo-fi tracks;
+  - clicking a style starts playback;
+  - melodies develop (two motifs, phrase plans with rests);
+  - Reading pad lowered, and calm styles let the pad breathe;
+  - featured part lifted 8–11 dB in club styles (it was 18–28 dB under the mix);
+  - reese bass 3–5 dB quieter with gaps;
+  - DC fix.
+- **v1.2**: feedback from Tim, a friend:
+  - "Style #seed" track names;
+  - player and controls above the style grid; the deck expands after the first play;
+  - auto Tone/Energy rides (his idea: hold about 30 s, sweep low, hold, sweep high);
+  - only Volume and Tempo ± stay as primary controls;
+  - layer share % meters;
+  - track likes, plus a playlist with "This style" / "Liked";
+  - full share links with a version number;
+  - keyboard shortcuts (N/P/L);
+  - Google Analytics with consent.
+
+## Open items
+
+- `GA_ID` in `index.html` is a placeholder (`G-XXXXXXXXXX`) until Pavlo creates a GA4 web stream for the GitHub Pages URL.
+- Tim reported media keys not working.
+  - The Media Session code exists. Find out his browser/OS and whether he used the claude.ai artifact (an iframe) or GitHub Pages.
+  - If the audio element's `play()` is refused, the app falls back to `ctx.destination`, and media keys then do nothing.
+- Tim plans to share the app in his company's #music channel once these items land.
+- Ideas not done yet:
+  - ride intensity per style;
+  - export a liked track as audio;
+  - a "focus timer" mode;
+  - Work Classical / Acoustic styles.

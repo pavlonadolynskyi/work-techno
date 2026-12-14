@@ -1,0 +1,5 @@
+tools/node_modules
+tools/out/
+tools/metrics_last.json
+*.wav
+.DS_Store
