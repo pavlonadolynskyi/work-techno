@@ -278,7 +278,7 @@ const PRESETS=[
   {id:"dubstep",name:"Dubstep",tag:"140 · half-time wobble",desc:"A half-time beat with the snare on three and a reese bass wobbling in time with the tempo.",
    bpm:140,root:28,scale:"minor",energy:75,tone:70,kick:{decay:.3,drive:.5,from:160,to:50,lvl:1},hat:.5,bass:"reese",acid:0,pad:.3,delay:.3,swing:0,clap:false,duck:.3,cut:500,groove:"break",breakSet:[6],dist:.2,stab:.2,wobble:2,siren:.4,gain:0.6},
   {id:"phonk",name:"Phonk",tag:"140 · cowbell, 808 slides",desc:"A dark cowbell riff over a half-time beat, a distorted 808 bass sliding between notes, trap hats with quick rolls and tape hiss. Memphis drift.",
-   bpm:140,root:31,scale:"phrygian",energy:70,tone:48,kick:{decay:.2,drive:.8,from:190,to:50,lvl:1},hat:.7,bass:"808",acid:0,pad:.9,delay:.4,swing:0,clap:false,duck:.7,cut:500,
+   bpm:140,root:31,scale:"phrygian",energy:70,tone:66,kick:{decay:.13,drive:.8,from:210,to:55,lvl:1},hat:.7,bass:"808",acid:0,pad:.5,delay:.4,swing:0,clap:false,duck:.7,cut:500,
    groove:"break",breakSet:[8,9,10],dist:.55,stab:0,hook:.8,cow:true,trap:true,vinyl:.8,tape:.6,openHat:.3},
   {id:"lofi",name:"Lo-fi Beats",tag:"82 · dusty, jazzy",desc:"Swung boom-bap drums, warm electric piano chords, a round bass, vinyl crackle and wobbly tape. Beats to study to.",
    bpm:82,root:29,scale:"dorian",energy:42,tone:28,kick:{decay:.32,drive:.2,from:110,to:46,lvl:.95},hat:.6,bass:"lofi",acid:0,pad:.25,delay:.35,swing:.2,clap:false,duck:.25,cut:170,
@@ -324,8 +324,10 @@ function genBass(style){
   const b=new Array(16).fill(null);
   if(style==="none")return b;
   if(style==="lofi"){b[0]={deg:0,len:5};b[7]={deg:pick([0,4]),len:2};b[10]={deg:pick([0,2]),len:3};if(rng()<.7)b[14]={deg:pick([-1,1,4,6]),len:1.5};return b}
-  if(style==="808"){const spots=pick([[7,10],[6,10,14],[3,10],[8,11,14],[10]]);b[0]={deg:0,len:Math.min(pick([5,6,7,8]),spots[0]),slide:false};
-    spots.forEach((st,i)=>{const nxt=spots[i+1]!==undefined?spots[i+1]:16;b[st]={deg:pick([0,0,1,-1,-2,2,4]),len:Math.max(1,Math.min(pick([2,3,4]),nxt-st)),slide:rng()<.5}});return b}
+  if(style==="808"){
+    // one 808 note on every kick (the scheduler places them); here only the pitch per step, a glide flag and an optional pickup note
+    for(let i=0;i<16;i++)b[i]={deg:i===0?0:rng()<.6?0:pick([1,-1,-2,2,4,7]),slide:rng()<.4};
+    b.pickup=rng()<.6?pick([13,14,15]):-1;return b}
   if(style==="eighths"){for(let st=0;st<16;st+=2)b[st]={deg:st===12&&rng()<.5?7:0,len:1.6};return b}
   if(style==="funky"){[[0,0],[2,7],[3,0],[6,0],[7,7],[10,pick([4,3])],[11,0],[14,pick([6,7,-1])]].forEach(([st,dg])=>b[st]={deg:dg,len:.7});if(rng()<.5)b[15]={deg:7,len:.5};return b}
   if(style==="offbeat"){[2,6,10,14].forEach(s=>b[s]={deg:0,len:1.6});if(rng()<.6)b[15]={deg:pick([4,6,-1]),len:.8}}
@@ -562,10 +564,9 @@ function initAudio(){
 
   G.cowIn=ctx.createGain();G.cowIn.gain.value=7;G.cowSh=ctx.createWaveShaper();{const n=1025,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/(n-1)-1;c[i]=Math.round(Math.tanh(3*x)*10)/10}G.cowSh.curve=c}
   G.cowLp=ctx.createBiquadFilter();G.cowLp.type="lowpass";G.cowLp.frequency.value=5200;G.cowOut=ctx.createGain();G.cowOut.gain.value=.65;
-  G.cowIn.connect(G.cowSh);G.cowSh.connect(G.cowLp);G.cowLp.connect(G.cowOut);G.cowOut.connect(G.L.lead);G.cowOut.connect(G.dsend);
-  G.crIn=ctx.createGain();G.crIn.gain.value=3;G.crSh=ctx.createWaveShaper();G.crSh.curve=shaperCurve(.5);G.crOut=ctx.createGain();G.crOut.gain.value=.11;G.crIn.connect(G.crSh);G.crSh.connect(G.crOut);G.crOut.connect(G.L.hat);
-  G.b8In=ctx.createGain();G.b8Sh=ctx.createWaveShaper();G.b8Sh.curve=shaperCurve(.85);G.b8Sh.oversample="4x";G.b8Lp=ctx.createBiquadFilter();G.b8Lp.type="lowpass";G.b8Lp.frequency.value=2200;G.b8Dist=ctx.createGain();G.b8Dist.gain.value=.3;
-  G.b8In.connect(G.b8Sh);G.b8Sh.connect(G.b8Lp);G.b8Lp.connect(G.b8Dist);G.b8Dist.connect(G.L.bass);
+  G.cowIn.connect(G.cowSh);G.cowSh.connect(G.cowLp);G.cowLp.connect(G.cowOut);G.cowOut.connect(G.L.lead);G.cowD=ctx.createGain();G.cowD.gain.value=0;G.A.lead.connect(G.cowD);G.cowD.connect(G.dsend);
+  G.crIn=ctx.createGain();G.crIn.gain.value=3;G.crSh=ctx.createWaveShaper();G.crSh.curve=shaperCurve(.5);G.crOut=ctx.createGain();G.crOut.gain.value=.35;G.crIn.connect(G.crSh);G.crSh.connect(G.crOut);G.crOut.connect(G.L.hat);
+  G.b8Curve=shaperCurve(.6);
   G.padF=ctx.createBiquadFilter();G.padF.type="lowpass";G.padF.Q.value=1.2;
   G.padG=ctx.createGain();G.padG.gain.value=0;
   G.padEnv=ctx.createGain();G.padF.connect(G.padEnv);G.padEnv.connect(G.padG);G.padG.connect(G.L.pad);G.A.pad.connect(G.rsend);
@@ -584,7 +585,7 @@ function tunePad(t,glide){const n=padNotes();for(const v of padVoices){v.o.frequ
 function applyPreset(first){
   const p=S.p,t=ctx.currentTime;
   const kdv=clamp(p.kick.drive+(S.dna?S.dna.kdrv:0),0,1);G.shaper.curve=shaperCurve(.25+.45*kdv);G.kWet.gain.setTargetAtTime(.2+.55*kdv,t,.05);G.kDry.gain.setTargetAtTime(1-.45*kdv,t,.05);G.make.gain.setTargetAtTime(1.4*p.gain,t,.1);
-  G.tone.Q.setTargetAtTime(p.perform?5:.5,t,.1);
+  G.tone.Q.setTargetAtTime(p.perform?5:.5,t,.1);G.cowD.gain.setTargetAtTime(p.cow?.3:0,t,.1);
   G.rumOut.gain.setTargetAtTime(p.rumble*1.6,t,.1);G.vinG.gain.setTargetAtTime(p.vinyl*.12,t,.2);G.wobG.gain.setTargetAtTime(p.tape*7,t,.2);G.washG.gain.setTargetAtTime(p.wash*.28,t,.2);
   G.acidSh.curve=p.acidDrive>0?shaperCurve(p.acidDrive):LINEAR;G.acidBus.gain.setTargetAtTime(p.acidDrive>0?.8:1,t,.05);
   G.drive.curve=shaperCurve(.3);G.dWet.gain.setTargetAtTime(p.dist*.55,t,.05);G.dry.gain.setTargetAtTime(1-p.dist*.35,t,.05);
@@ -689,20 +690,22 @@ function bass(t,midi,dur){
 let last808=null;
 function bass808(t,midi,dur,slide){
   // sine 808 with a pitch click, glides from the previous note when asked, then a hard-clipped copy for grit
-  const hz=mtof(midi),bl=.26*S.p.bassLvl,o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";
+  const hz=mtof(midi),bl=.3*S.p.bassLvl,o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";
   if(slide&&last808&&t-last808.end<.12){o.frequency.setValueAtTime(last808.hz,t);o.frequency.exponentialRampToValueAtTime(hz,t+.07)}
   else{o.frequency.setValueAtTime(hz*1.6,t);o.frequency.exponentialRampToValueAtTime(hz,t+.03)}
   last808={hz,end:t+dur};
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(bl,t+.004);g.gain.exponentialRampToValueAtTime(bl*.3,t+dur);g.gain.exponentialRampToValueAtTime(.0004,t+dur+.06);
-  o.connect(g);g.connect(G.L.bass);g.connect(G.b8In);o.start(t);o.stop(t+dur+.1);
+  const sh=ctx.createWaveShaper(),lp=ctx.createBiquadFilter(),dg=ctx.createGain(),pre=ctx.createGain();sh.curve=G.b8Curve;lp.type="lowpass";lp.frequency.value=2400;pre.gain.value=.6;dg.gain.value=.55;
+  const hold=Math.min(dur*.35,.12);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(bl,t+.004);g.gain.setValueAtTime(bl,t+hold);g.gain.exponentialRampToValueAtTime(bl*.18,t+Math.max(hold+.02,dur));g.gain.exponentialRampToValueAtTime(.0004,t+dur+.05);
+  o.connect(g);o.connect(pre);pre.connect(sh);sh.connect(lp);lp.connect(dg);dg.connect(g);g.connect(G.L.bass);o.start(t);o.stop(t+dur+.1);
 }
 function cowbell(t,midi,dur,vel){
   // TR-808 cowbell: two detuned squares (ratio 1.48, like 540/800 Hz) through a band-pass, short decay
-  while(midi>82)midi-=12;while(midi<60)midi+=12;
+  while(midi>84)midi-=12;while(midi<66)midi+=12;
   const hz=mtof(midi),lvl=.1*S.p.hook*(S.dna?S.dna.hook:1)*vel,f=ctx.createBiquadFilter(),g=ctx.createGain(),tail=Math.min(.55,.18+dur*.3);
-  f.type="bandpass";f.frequency.value=hz*2.2;f.Q.value=1.4;
+  f.type="bandpass";f.frequency.value=hz*3;f.Q.value=.9;
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(lvl,t+.001);g.gain.exponentialRampToValueAtTime(lvl*.35,t+.03);g.gain.exponentialRampToValueAtTime(.0004,t+tail);
-  f.connect(g);g.connect(G.cowIn);g.connect(G.rsend);
+  f.connect(g);g.connect(G.cowIn);
   for(const r of [1,1.4815]){const o=ctx.createOscillator();o.type="square";o.frequency.value=hz*r;if(S.p.tape&&G.wobG)G.wobG.connect(o.detune);o.connect(f);o.start(t);o.stop(t+tail+.05)}
 }
 let lastAcid=null;
@@ -912,7 +915,11 @@ function scheduleStep(step,t,bar){
     else if(hs==="shuffle"){if((step%4===1||step%4===3)&&h.r<dens*1.3)hat(jt,false,hv)}
     else if(hs==="sparse"){if(step%4!==2&&h.r<dens*.4)hat(jt,false,hv)}
   }
-  if(bar>=4&&M.bass>0&&!(club&&S.bassMute&&p16===15)){const b=P.bass[step];if(b){let cr=degToSemi(P.chords[S.chordIx]);if(cr>6)cr-=12;if(S.bassStyle==="subroll")cr=0;let m=S.key+degToSemi(b.deg)+cr;if((S.bassStyle==="rolling"||S.bassStyle==="pulse")&&m<36)m+=12;if(S.bassStyle==="808"){while(m<28)m+=12;while(m>=40)m-=12;bass808(t,m,b.len*sd,b.slide)}else if(S.bassStyle==="reese")reese(t,m,b.len*sd);else if(S.bassStyle==="subroll")subroll(t,m,b.len*sd);else bass(t,m,b.len*sd)}}
+  if(bar>=4&&M.bass>0&&!(club&&S.bassMute&&p16===15)){const b=P.bass[step];if(b){let cr=degToSemi(P.chords[S.chordIx]);if(cr>6)cr-=12;if(S.bassStyle==="subroll")cr=0;let m=S.key+degToSemi(b.deg)+cr;if((S.bassStyle==="rolling"||S.bassStyle==="pulse")&&m<36)m+=12;if(S.bassStyle==="808")void 0;else if(S.bassStyle==="reese")reese(t,m,b.len*sd);else if(S.bassStyle==="subroll")subroll(t,m,b.len*sd);else bass(t,m,b.len*sd)}}
+  if(S.bassStyle==="808"&&bar>=4&&M.bass>0&&p.groove==="break"){const K=P.brk.k,B8=P.bass,pk=B8.pickup===step;
+    if(K[step]||pk){let nx=step+1;while(nx<16&&!K[nx]&&nx!==8&&nx!==B8.pickup)nx++;
+      let cr=degToSemi(P.chords[S.chordIx]);if(cr>6)cr-=12;let m=S.key+degToSemi(B8[step].deg)+cr;while(m<28)m+=12;while(m>=40)m-=12;
+      bass808(t,m,(nx-step)*sd,pk||B8[step].slide)}}
   if(p.keys&&p.stab>0&&M.stab>0&&bar>=2){const cp=P.comp.find(x=>x[0]===step);if(cp)rhodes(t,step===0?1:.8,cp[1]*sd)}
   else if(bar>=8&&p.stab>0&&M.stab>0&&e>.3){
     if(bar%8===7&&step>=12&&e>.55)stab(t,.55+(step-12)*.12);
