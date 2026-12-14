@@ -150,7 +150,7 @@ Measuring tip: a layer's audible contribution is `rms(mix) - rms(mix without tha
   - Google Analytics with consent.
 - **v1.3**: removed the "This style" / "Liked" track list on the right (the style grid is full width now); media keys fixed with a looping silent audio element (`keepAlive`), checked in Chrome's Audio Focus.
 - **v1.4**: "Copy link" is a share icon with a "Link copied" toast; track likes removed (button, L key, `like_track` event), style hearts stay; real GA4 ID `G-Y8246Z5X0W` set in `GA_ID`.
-- **v1.5**: new style Phonk (37 styles): half-time beat with the snare on beat 3 (`BREAKS` 8-10), cowbell riff lead, distorted 808 bass with slides, trap hats with rolls, vinyl and tape. `GEN` stays 2: the other styles render the same as in v1.4.
+- **v1.5**: new style Phonk (37 styles): half-time beat with the snare on beat 3 (`BREAKS` 8-10), cowbell riff lead, distorted 808 bass with slides, trap hats with rolls, vinyl and tape; then tuned from a reference review (bit-crushed cowbell, layered reverb clap, sidechain pump, risers) and a stem/spectrogram review (808 on every kick and cut at the snare, notes that decay, brighter cowbell and top end, audible hats). `GEN` stays 2: the other styles render the same as in v1.4.
 
 ## Open items
 
