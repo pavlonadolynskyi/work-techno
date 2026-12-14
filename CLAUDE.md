@@ -4,7 +4,8 @@ Work Techno is endless generative music for deep work. It is one self-contained 
 
 - Repo: `git@github.com:pavlonadolynskyi/work-techno.git`, hosted with GitHub Pages.
 - A copy also runs as a claude.ai artifact.
-- Versions are git tags: `v1.0` (first upload), `v1.1`, `v1.2`. The version shown in the footer (`.ver`) must match the tag.
+- Versions are git tags: `v1.0` (first upload), `v1.1`, `v1.2`, `v1.3`. The version shown in the footer (`.ver`) must match the tag.
+- Each finished batch of changes gets a new tag and a line about it under "History and decisions".
 
 ## How to work here
 
@@ -67,7 +68,8 @@ All of it is one IIFE inside `<script>`. Find things by these names, not by line
 **Audio graph (`initAudio`)**
 - Per layer: `G.L[k]` (pre, metered) → `G.T[k]` (on/off toggle) → `G.A[k]` (arrangement × featBoost) → highpass → panner → buses.
 - `G.M[k]` are K-weighted analysers on `G.L[k]` that feed the layer % meters.
-- Master chain: sum → drive → DC blocker → tone lowpass (`G.tone`) → compressor → `agc` (auto loudness, target −11.5, per-style memory) → limiter → master → analyser → MediaStream/audio element. The audio element is what media keys need.
+- Master chain: sum → drive → DC blocker → tone lowpass (`G.tone`) → compressor → `agc` (auto loudness, target −11.5, per-style memory) → limiter → master → analyser → MediaStream/audio element.
+- Media keys: Chrome gives no media session to an audio element fed by a MediaStream (it treats it like a call). `keepAlive` plays a looping 10 s silent WAV next to it; that element holds the session. Check it in `chrome://media-internals` → Audio Focus: the page must show as `Controllable`.
 - `shaperCurve` uses an odd length (1025) so that 0 maps to 0. Keep it odd, otherwise you get a DC offset.
 
 **Macros**
@@ -83,14 +85,13 @@ All of it is one IIFE inside `<script>`. Find things by these names, not by line
 - `syncUI`, `trackLabel()` → "Jungle #25468".
 - The deck (`#expand`) opens on the first `start()`.
 
-**Likes, history and list**
+**Likes**
 - localStorage keys:
   - `techno.likes` (`[{id, seed, v, t}]`)
-  - `techno.hist` (`{style: [seeds]}`, 30 per style)
   - `techno.fav` (style hearts; CSS `order:-1` keeps them on top)
   - `techno.v1` (style, volume, layers)
   - `techno.consent` (GA consent)
-- `renderList` draws the "This style" and "Liked" tabs.
+- The track list panel ("This style" / "Liked") was removed in v1.3. Likes are still saved, but there is no list to see them.
 
 **Sharing**
 - `trackHash` / `parseHash` / `applyLinkParams` use the form `#style-seed?bpm=&auto=0&tone=&energy=&off=a.b&v=GEN`.
@@ -120,7 +121,7 @@ All of it is one IIFE inside `<script>`. Find things by these names, not by line
 | `build_stems_harness.py` + `stems.mjs` | 12-channel render with every layer tapped (K-weighted); writes per-second layer levels to JSON |
 | `layers.py outdir` | summarizes stem JSONs into layer shares and flags |
 | `metrics.py` | rms, crest, drone and movement metrics for a WAV |
-| `ui.mjs` | drives the real page in headless Chrome: collapsed start, playing, meters, ride, likes, list, share round-trip, mobile. Screenshots go to `tools/out/` |
+| `ui.mjs` | drives the real page in headless Chrome: collapsed start, playing, meters, ride, likes, share round-trip, mobile. Screenshots go to `tools/out/` |
 
 Measuring tip: a layer's audible contribution is `rms(mix) - rms(mix without that layer)`. Featured parts should sit roughly 11–17 dB below the mix.
 
@@ -146,13 +147,13 @@ Measuring tip: a layer's audible contribution is `rms(mix) - rms(mix without tha
   - full share links with a version number;
   - keyboard shortcuts (N/P/L);
   - Google Analytics with consent.
+- **v1.3**: removed the "This style" / "Liked" track list on the right (the style grid is full width now); media keys fixed with a looping silent audio element (`keepAlive`), checked in Chrome's Audio Focus.
 
 ## Open items
 
 - `GA_ID` in `index.html` is a placeholder (`G-XXXXXXXXXX`) until Pavlo creates a GA4 web stream for the GitHub Pages URL.
-- Tim reported media keys not working.
-  - The Media Session code exists. Find out his browser/OS and whether he used the claude.ai artifact (an iframe) or GitHub Pages.
-  - If the audio element's `play()` is refused, the app falls back to `ctx.destination`, and media keys then do nothing.
+- Media keys: fixed in v1.3 for Chrome (session verified in `chrome://media-internals`). Not yet checked: a real key press by Pavlo or Tim, Safari, Firefox, and the claude.ai artifact (an iframe).
+- Likes have no place to view them since the list was removed. Decide: bring back a small liked view, or drop likes.
 - Tim plans to share the app in his company's #music channel once these items land.
 - Ideas not done yet:
   - ride intensity per style;

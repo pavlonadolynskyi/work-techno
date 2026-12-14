@@ -15,11 +15,10 @@ console.log('meters',await ev("[...document.querySelectorAll('#layers button')].
 const t1=await ev("document.getElementById('toneOut').textContent+' '+document.getElementById('energyOut').textContent");await sleep(15000);
 const t2=await ev("document.getElementById('toneOut').textContent+' '+document.getElementById('energyOut').textContent");console.log('ride tone/energy t=6s',t1,' t=21s',t2);
 await ev("document.getElementById('like').click()");await ev("document.getElementById('reroll').click()");await sleep(2500);await ev("document.getElementById('reroll').click()");await sleep(2500);
-console.log('list',await ev("[...document.querySelectorAll('#tracks li')].map(l=>l.textContent).join(' | ')"));
+console.log('likes saved',await ev("JSON.parse(localStorage.getItem('techno.likes')||'[]').length"),'track list gone',await ev("!document.getElementById('tracks')"));
 await ev("document.getElementById('tup').click();document.getElementById('tup').click();document.querySelector('#layers button[data-k=pad]').click();document.getElementById('auto').click()");await sleep(500);
 const h=await ev("location.hash");console.log('hash with params',h);
-await ev("document.getElementById('tabLiked').click()");await sleep(300);console.log('liked tab',await ev("[...document.querySelectorAll('#tracks li')].map(l=>l.textContent).join(' | ')"));
-await shot('3_liked.png');
+await shot('3_after_list_removed.png');
 // open the shared link fresh in a clean profile tab state
 await ev("localStorage.clear()");await send('Page.navigate',{url:PAGE+h});await sleep(3000);
 console.log('shared open: name',await ev("document.getElementById('trackName').textContent"),'tempo',await ev("document.getElementById('tempoOut').textContent"),'auto',await ev("document.getElementById('auto').getAttribute('aria-pressed')"),'pad',await ev("document.querySelector('#layers button[data-k=pad]').getAttribute('aria-pressed')"),'tone',await ev("document.getElementById('toneOut').textContent"));
