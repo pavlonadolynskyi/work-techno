@@ -1,10 +1,10 @@
 # Work Techno
 
-Endless generative music for deep work. 31 styles, synthesized live in your browser with the Web Audio API. No ads, no account, no samples, never the same track twice.
+Endless generative music for deep work. 36 styles, synthesized live in your browser with the Web Audio API. No ads, no account, no samples, never the same track twice.
 
 ## What it does
 
-- **31 styles**, from Deep Focus and Reading to Deep House, Tech House, Hard Acid, Jungle, Synthwave, Chiptune and Gabber.
+- **36 styles**, from Deep Focus, Reading and Lo-Fi to Deep House, Tech House, Hard Acid, Jungle, Synthwave, Chiptune and Gabber.
 - **Every track is new.** Each one gets its own mood, lead element, key, scale, chords, melody, bassline, drum kit and groove, chosen to contrast with the tracks before it.
 - **Arranged like a real track.** 8- and 16-bar phrases with fills, breakdowns, builds and drops, filters that open over each phrase, and a groove with human accents and timing.
 - **Shareable tracks.** The address ends in the style and track number, so a link opens exactly the same track.
