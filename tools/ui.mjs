@@ -14,8 +14,8 @@ console.log('after click: open?',await ev("document.getElementById('expand').cla
 console.log('meters',await ev("[...document.querySelectorAll('#layers button')].map(b=>b.dataset.k+':'+b.querySelector('.pc').textContent).join(' ')"));
 const t1=await ev("document.getElementById('toneOut').textContent+' '+document.getElementById('energyOut').textContent");await sleep(15000);
 const t2=await ev("document.getElementById('toneOut').textContent+' '+document.getElementById('energyOut').textContent");console.log('ride tone/energy t=6s',t1,' t=21s',t2);
-await ev("document.getElementById('like').click()");await ev("document.getElementById('reroll').click()");await sleep(2500);await ev("document.getElementById('reroll').click()");await sleep(2500);
-console.log('likes saved',await ev("JSON.parse(localStorage.getItem('techno.likes')||'[]').length"),'track list gone',await ev("!document.getElementById('tracks')"));
+await ev("document.getElementById('reroll').click()");await sleep(2500);await ev("document.getElementById('reroll').click()");await sleep(2500);
+console.log('track list gone',await ev("!document.getElementById('tracks')"),'track like gone',await ev("!document.getElementById('like')"));
 await ev("document.getElementById('tup').click();document.getElementById('tup').click();document.querySelector('#layers button[data-k=pad]').click();document.getElementById('auto').click()");await sleep(500);
 const h=await ev("location.hash");console.log('hash with params',h);
 await shot('3_after_list_removed.png');

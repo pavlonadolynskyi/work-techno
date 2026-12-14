@@ -4,7 +4,7 @@ Work Techno is endless generative music for deep work. It is one self-contained 
 
 - Repo: `git@github.com:pavlonadolynskyi/work-techno.git`, hosted with GitHub Pages.
 - A copy also runs as a claude.ai artifact.
-- Versions are git tags: `v1.0` (first upload), `v1.1`, `v1.2`, `v1.3`. The version shown in the footer (`.ver`) must match the tag.
+- Versions are git tags: `v1.0` (first upload), `v1.1`, `v1.2`, `v1.3`, `v1.4`. The version shown in the footer (`.ver`) must match the tag.
 - Each finished batch of changes gets a new tag and a line about it under "History and decisions".
 
 ## How to work here
@@ -85,13 +85,12 @@ All of it is one IIFE inside `<script>`. Find things by these names, not by line
 - `syncUI`, `trackLabel()` → "Jungle #25468".
 - The deck (`#expand`) opens on the first `start()`.
 
-**Likes**
+**Saved state**
 - localStorage keys:
-  - `techno.likes` (`[{id, seed, v, t}]`)
   - `techno.fav` (style hearts; CSS `order:-1` keeps them on top)
   - `techno.v1` (style, volume, layers)
   - `techno.consent` (GA consent)
-- The track list panel ("This style" / "Liked") was removed in v1.3. Likes are still saved, but there is no list to see them.
+- Style hearts are the only likes. Track likes and the track list were removed (v1.3, v1.4); old `techno.likes` / `techno.hist` data may still sit in visitors' localStorage, unused.
 
 **Sharing**
 - `trackHash` / `parseHash` / `applyLinkParams` use the form `#style-seed?bpm=&auto=0&tone=&energy=&off=a.b&v=GEN`.
@@ -99,7 +98,7 @@ All of it is one IIFE inside `<script>`. Find things by these names, not by line
 
 **Analytics**
 - `emit(name, detail)` dispatches a `wt:<name>` event and sends a gtag event.
-- Events: play, style_select, next_track, like_track, favorite_style, share, tempo, auto_toggle, layer_toggle.
+- Events: play, style_select, next_track, favorite_style, share, tempo, auto_toggle, layer_toggle.
 - `gaInit` runs only when `GA_ID` is a real ID, on https, not framed and not on claude.ai. Consent mode starts denied and a small bar asks once.
 
 **Other**
@@ -121,7 +120,7 @@ All of it is one IIFE inside `<script>`. Find things by these names, not by line
 | `build_stems_harness.py` + `stems.mjs` | 12-channel render with every layer tapped (K-weighted); writes per-second layer levels to JSON |
 | `layers.py outdir` | summarizes stem JSONs into layer shares and flags |
 | `metrics.py` | rms, crest, drone and movement metrics for a WAV |
-| `ui.mjs` | drives the real page in headless Chrome: collapsed start, playing, meters, ride, likes, share round-trip, mobile. Screenshots go to `tools/out/` |
+| `ui.mjs` | drives the real page in headless Chrome: collapsed start, playing, meters, ride, share round-trip, mobile. Screenshots go to `tools/out/` |
 
 Measuring tip: a layer's audible contribution is `rms(mix) - rms(mix without that layer)`. Featured parts should sit roughly 11–17 dB below the mix.
 
@@ -148,15 +147,15 @@ Measuring tip: a layer's audible contribution is `rms(mix) - rms(mix without tha
   - keyboard shortcuts (N/P/L);
   - Google Analytics with consent.
 - **v1.3**: removed the "This style" / "Liked" track list on the right (the style grid is full width now); media keys fixed with a looping silent audio element (`keepAlive`), checked in Chrome's Audio Focus.
+- **v1.4**: "Copy link" is a share icon with a "Link copied" toast; track likes removed (button, L key, `like_track` event), style hearts stay; real GA4 ID `G-Y8246Z5X0W` set in `GA_ID`.
 
 ## Open items
 
-- `GA_ID` in `index.html` is a placeholder (`G-XXXXXXXXXX`) until Pavlo creates a GA4 web stream for the GitHub Pages URL.
+- GA4: `GA_ID` is `G-Y8246Z5X0W` (web stream for the GitHub Pages site). Not yet checked: a visit in GA Realtime after the site is pushed. Do not use the GTM container `GTM-THJ9DQR6`; it is not wired in.
 - Media keys: fixed in v1.3 for Chrome (session verified in `chrome://media-internals`). Not yet checked: a real key press by Pavlo or Tim, Safari, Firefox, and the claude.ai artifact (an iframe).
-- Likes have no place to view them since the list was removed. Decide: bring back a small liked view, or drop likes.
 - Tim plans to share the app in his company's #music channel once these items land.
 - Ideas not done yet:
   - ride intensity per style;
-  - export a liked track as audio;
+  - export a track as audio;
   - a "focus timer" mode;
   - Work Classical / Acoustic styles.

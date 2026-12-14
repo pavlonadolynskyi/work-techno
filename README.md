@@ -9,11 +9,11 @@ Endless generative music for deep work. 36 styles, synthesized live in your brow
 - **Arranged like a real track.** 8- and 16-bar phrases with fills, breakdowns, builds and drops, melodies that develop with variations and rests, and a groove with human accents and timing.
 - **Tone and energy ride on their own.** Each track has its own filter and energy moves, like a DJ working the mixer. Switch Auto off to set them by hand.
 - **See what you hear.** Every layer shows its live share of the mix; turn layers on and off.
-- **Likes.** Like single tracks; likes stay in this browser. Hearts on styles keep favorites at the top.
-- **Shareable tracks.** The link holds the style, track number, tempo, tone, energy and muted layers, so the person you send it to hears the same thing.
+- **Favorite styles.** Hearts on styles keep favorites at the top.
+- **Shareable tracks.** The share button copies a link that holds the style, track number, tempo, tone, energy and muted layers, so the person you send it to hears the same thing.
 - **Visualizers.** A spectrum display, an Ambience feedback visualizer, and MilkDrop presets via [butterchurn](https://github.com/jberg/butterchurn).
-- **Keys.** Media keys work (play/pause, next, previous). On the keyboard: Space, N, P, L.
-- **Privacy.** Likes and settings stay in your browser. Visits are counted with Google Analytics only if you agree.
+- **Keys.** Media keys work (play/pause, next, previous). On the keyboard: Space, N, P.
+- **Privacy.** Favorites and settings stay in your browser. Visits are counted with Google Analytics only if you agree.
 
 ## Run it
 
