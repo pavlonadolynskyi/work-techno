@@ -4,13 +4,13 @@ Work Techno is endless generative music for deep work. It is one self-contained 
 
 - Repo: `git@github.com:pavlonadolynskyi/work-techno.git`, hosted with GitHub Pages.
 - A copy also runs as a claude.ai artifact.
-- Versions are git tags: `v1.0` (first upload), `v1.1`, `v1.2`, `v1.3`, `v1.4`. The version shown in the footer (`.ver`) must match the tag.
+- Versions are git tags: `v1.0` (first upload), `v1.1`, `v1.2`, `v1.3`, `v1.4`, `v1.5`. The version shown in the footer (`.ver`) must match the tag.
 - Each finished batch of changes gets a new tag and a line about it under "History and decisions".
 
 ## How to work here
 
 - Open `index.html` directly in Chrome to try changes. There is nothing to build.
-- After any change run `npm i` once in `tools/`, then `node tools/smoke.js`. It must print 36 lines with `bar 0 ok`. A `toDataURL` "Not implemented" error from jsdom is expected and harmless.
+- After any change run `npm i` once in `tools/`, then `node tools/smoke.js`. It must print 37 lines with `bar 0 ok`. A `toDataURL` "Not implemented" error from jsdom is expected and harmless.
 - For anything you can hear, use the Chrome tools in `tools/`, listed below.
   - Judge sound by rendering and measuring, not by reading code.
   - Do not trust Node Web Audio renders for FM voices; Chrome is the reference.
@@ -24,11 +24,12 @@ Work Techno is endless generative music for deep work. It is one self-contained 
 All of it is one IIFE inside `<script>`. Find things by these names, not by line numbers.
 
 **Data**
-- `PRESETS`: the 36 styles. Fields:
+- `PRESETS`: the 37 styles. Fields:
   - `bpm`, `root`, `scale`, `energy`, `tone`
   - `kick{}`, `hat`, `bass` (style name), `acid`, `pad`, `stab`, `arp`, `hook`, `lead`
   - `arrange` (`"calm"` or club), `groove`, `breakSet`
   - `keys`, `vinyl`, `tape`, `bassLvl`, `wash`, `perform`, `gain`
+  - Phonk only: `cow` (hook plays as a cowbell), `trap` (trap hats with 1/32 rolls)
 - `LAYERS`: the 10 layer keys: kick, hat, bass, acid, stab, lead, arp, pad, perc, fx.
 - Pattern banks: `SCALES`, `BREAKS`, `STABS`, `PROGS`, `JAZZ`, `KCOMP`, `CHORDS`, `RHY`, `GROOVES`, `MOODS`.
 
@@ -64,6 +65,7 @@ All of it is one IIFE inside `<script>`. Find things by these names, not by line
 - `kick hat clap perc bass acid stab rhodes hoover siren arp hookNote reese subroll crash …`
 - `rhodes` is an FM electric piano for the lo-fi styles.
 - `reese` is the sustained bass in Jungle, Liquid, UKG, Dubstep and Big Beat; it uses `p.bassLvl`.
+- Phonk voices: `cowbell` (two squares at ratio 1.48 through a band-pass, on the `lead` layer, called from `hookNote` when `p.cow`), `bass808` (sine with a pitch click and glides between notes, plus a hard-clipped copy through `G.b8Sh`, on `bass`), `trapHats` (8ths, extra 16ths, 1/32 rolls from `P.trap`). `genRiff` writes the cowbell riff, `genTrap` the roll pattern. Phonk code paths draw extra random numbers only for Phonk, so the other styles are unchanged per seed.
 
 **Audio graph (`initAudio`)**
 - Per layer: `G.L[k]` (pre, metered) → `G.T[k]` (on/off toggle) → `G.A[k]` (arrangement × featBoost) → highpass → panner → buses.
@@ -113,7 +115,7 @@ All of it is one IIFE inside `<script>`. Find things by these names, not by line
 
 | Tool | What it does |
 |---|---|
-| `smoke.js` | jsdom run of all 36 styles plus next/prev and media handlers |
+| `smoke.js` | jsdom run of all 37 styles (it fails if the count differs) plus next/prev and media handlers |
 | `variety.js [index.html] N out.json` | fingerprints of N consecutive tracks per style (chords, comp, hook, bass, drum grids). Use it to check how different "next track" is |
 | `build_harness.py index.html` → `out/t.html` | offline-render harness: seeded `Math.random`, `OfflineAudioContext`, clears localStorage |
 | `render.mjs "style:nextCount[:off1~off2],..." seconds outdir` | renders mono WAVs in headless Chrome. `NOAGC=1` disables auto-leveling for stem measurements. Set `CHROME=` if Chrome is not in the default place |
@@ -148,6 +150,7 @@ Measuring tip: a layer's audible contribution is `rms(mix) - rms(mix without tha
   - Google Analytics with consent.
 - **v1.3**: removed the "This style" / "Liked" track list on the right (the style grid is full width now); media keys fixed with a looping silent audio element (`keepAlive`), checked in Chrome's Audio Focus.
 - **v1.4**: "Copy link" is a share icon with a "Link copied" toast; track likes removed (button, L key, `like_track` event), style hearts stay; real GA4 ID `G-Y8246Z5X0W` set in `GA_ID`.
+- **v1.5**: new style Phonk (37 styles): half-time beat with the snare on beat 3 (`BREAKS` 8-10), cowbell riff lead, distorted 808 bass with slides, trap hats with rolls, vinyl and tape. `GEN` stays 2: the other styles render the same as in v1.4.
 
 ## Open items
 

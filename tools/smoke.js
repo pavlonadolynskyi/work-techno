@@ -14,7 +14,9 @@ let timers=[];w.setInterval=(f)=>{timers.push(f);return 1};w.clearInterval=()=>{
 const code=html.match(/<script>([\s\S]*)<\/script>/)[1];
 w.eval(code);
 const doc=w.document;doc.getElementById('play').click();
-for(const b of doc.querySelectorAll('#presets .pset')){
+const EXPECT=37,styles=doc.querySelectorAll('#presets .pset');
+if(styles.length!==EXPECT){console.log('FAIL: expected',EXPECT,'styles, found',styles.length);process.exit(1)}
+for(const b of styles){
   b.click();const t0=now;
   while(now<t0+130){now+=.025;timers.forEach(f=>f())}
   console.log(b.dataset.id,'bar',doc.getElementById('bar').textContent,'ok, nodes so far',nodes);
